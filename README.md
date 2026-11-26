@@ -2,38 +2,47 @@
 
 # 🦠 Urban Immune System
 
-**비의료 신호 3계층 융합으로 감염병을 1~6주 선행 탐지하는 조기경보 시스템**
+**약국 판매 · 하수 검사 · 검색량으로 감염병 유행을 미리 알리려 한 조기경보 실험**
 
-[![CI](https://github.com/zln02/urban-immune-system/actions/workflows/ci.yml/badge.svg)](https://github.com/zln02/urban-immune-system/actions)
 [![Python 3.11](https://img.shields.io/badge/python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![Next.js](https://img.shields.io/badge/Next.js%2015-000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Award](https://img.shields.io/badge/🏆_AI_아이디어_공모전-대상(1등)-FFD700)]()
 
-🏆 **제1회 데이터로 미래를 그리는 AI 아이디어 공모전 — 대상 🏆** (한국능률협회 주최)
+🏆 **제1회 데이터로 미래를 그리는 AI 아이디어 공모전 대상** (한국능률협회, 2026.03)
 
-[검증 결과](#-검증-결과) · [아키텍처](#-아키텍처) · [Quick Start](#-quick-start) · [한계와 정직성](#-한계와-정직성)
+[한눈에 보기](#-한눈에-보기) · [검증 결과](#-검증-결과) · [한계](#️-한계와-정직성) · [실행 방법](#-quick-start) · [용어 풀이](#-용어-풀이)
 
 </div>
 
 ---
 
-## 🎯 About
+## 👀 한눈에 보기
 
-약국 OTC 구매·하수 바이오마커·검색 트렌드라는 **비의료(non-clinical) 신호 3계층**을
-**XGBoost 주모델 + TFT 해석성 보조**로 교차검증해 감염병 발생을 임상 신고보다
-**평균 6.76주 선행**으로 포착한다.
-공공 보건당국(KDCA·지자체 역학조사과) 납품을 목표로 설계된 **B2G SaaS 프로토타입**.
+| | |
+|:--|:--|
+| **문제** | 감염병은 병원 통계가 나올 때쯤이면 이미 퍼진 뒤입니다. 감기약 판매 같은 **생활 데이터로 더 빨리 알 수 있을까?** |
+| **만든 것** | 17개 시·도의 약국 감기약 판매, 하수 속 바이러스 검사, 감기 관련 검색량을 매주 모아 점수로 바꾸고, **두 가지 이상이 같이 오를 때만 경보**하는 시스템 |
+| **결과** | 실험 점수(F1 0.907)는 높았지만, 그 "정답"이 입력 데이터로 만든 **대리 정답**이었습니다. 질병관리청 실제 통계와 61주를 비교하니 **거의 일치하지 않았고**(κ 0.058), 이 한계를 그대로 공개했습니다. 모델과 무관한 WHO 자료로 다시 확인했을 때 실제로 먼저 움직인 신호는 **약국 판매 하나**였습니다. |
+| **역할** | 3인 팀 · 박진영 PM 겸 ML 리드 (모델·아키텍처·인프라·CI) |
 
-> Google Flu Trends 과대예측 실패 교훈 — **단일 계층 단독 경보 금지**, 최소 2개 계층 교차검증을 게이트 로직으로 강제한다.
+<p align="center">
+  <img src="analysis/outputs/clinical_validation_real.png" alt="실제 환자 통계(WHO FluNet)와 신호를 비교한 검증 그래프" width="92%">
+  <br><sub>실제 환자 통계(WHO FluNet 한국 양성률)를 정답으로 둔 검증 — 약국 신호만 앞서 움직였습니다</sub>
+</p>
 
-| Layer | 데이터 소스 | 단독 선행 | Granger p |
+> **왜 두 가지 이상일 때만 경보하나?** 검색량 하나만 보고 독감을 예측하던 Google Flu Trends는 크게 빗나간 적이 있습니다. 그래서 신호 하나만 오를 때는 경보하지 않게 했습니다.
+
+### 쓰는 데이터 3가지
+
+| 신호 | 데이터 출처 | 혼자서 앞서는 정도 | 통계적 유의성 (Granger p) |
 |-------|------------|----------|-----------|
-| 💊 L1 약국 OTC | 네이버 쇼핑인사이트 | 8주 | 0.103 |
-| 🚰 L2 하수 바이오마커 | KDCA 감염병포털 (KOWAS) | 2주 | 0.267 |
-| 🔍 L3 검색 트렌드 | 네이버 데이터랩 | 3주 | 0.007 |
-| **3-Layer 앙상블** | (가중 융합) | **3주** | **0.021** |
+| 💊 약국 감기약 판매 (L1) | 네이버 쇼핑인사이트 | 8주 | 0.103 |
+| 🚰 하수 바이러스 검사 (L2) | 질병관리청 하수감시(KOWAS) | 2주 | 0.267 |
+| 🔍 감기 관련 검색량 (L3) | 네이버 데이터랩 | 3주 | 0.007 |
+| **세 신호 합산** | (가중 합) | **3주** | **0.021** |
+
+<sub>※ 위 "앞서는 정도"는 대리 정답 기준입니다. 실제 환자 통계 기준 결과는 위 그래프와 [한계](#️-한계와-정직성)를 보세요.</sub>
 
 ## 📊 검증 결과
 
@@ -43,7 +52,7 @@
 > 17개 시·도 walk-forward 백테스트 · gap = 4주 · 5-fold (2025-2026 인플루엔자 시즌)
 > 산출물: [`analysis/outputs/backtest_17regions.json`](analysis/outputs/backtest_17regions.json) — 재현 가능
 >
-> ⚠️ **F1=0.907은 OTC z-score 기반 self-proxy 라벨 기준**입니다. 실제 임상(KDCA ILI) ground truth 대비 Cohen κ=0.058 — **신호 탐지력 지표이지 임상 진단 예측력이 아닙니다** ([한계와 정직성](#️-한계와-정직성) 참조).
+> ⚠️ **아래 점수는 "대리 정답" 기준입니다.** 대리 정답은 약국 판매 데이터에서 만든 값이라, 모델이 자기 입력과 비슷한 것을 맞힌 셈입니다. 질병관리청 실제 통계(ILI)와 비교한 일치도는 κ=0.058로 거의 없습니다. 즉 이 점수는 **"신호를 잘 잡았다"는 뜻이지 "실제 유행을 맞혔다"는 뜻이 아닙니다.**
 
 | Metric | Value | 기준선 |
 |---|---|---|
@@ -51,7 +60,7 @@
 | **Precision** | **0.940** | ≥ 0.90 ✅ |
 | **Recall** | **0.882** | ≥ 0.75 ✅ |
 | **False Alarm Rate (gate ON)** | **0.250** | < 0.30 ✅ (gate OFF: 0.602) |
-| **Lead Time (avg)** | **6.76주** | ≥ 4주 ✅ |
+| **Lead Time (avg, 대리 정답 기준)** | **6.76주** | ≥ 4주 |
 | **MCC** | **0.610** | — |
 | **Balanced Accuracy** | **0.816** | — |
 | **AUPRC** | **0.973** | — |
@@ -220,7 +229,7 @@ urban-immune-system/
 전문가 운영 시스템 대비 **솔직한 격차**를 명시한다. (운영 인프라 한계는 위 "알려진 한계" 참조)
 
 - **표본 한계**: 시즌 단위 분석 — Granger 검정 통계적 유의성 제한적, 다음 시즌 데이터 누적 필수
-- **라벨 정직성 (V11.5)**: 인플루엔자 F1=0.907 은 OTC z-score 기반 self-target proxy 라벨. KDCA 4급 ILI ground truth 대비 Cohen κ=0.058, agreement 29.5% (n=61) — `analysis/outputs/label_validation_influenza.json`. 라벨 교체 재학습은 Phase 3 #63 진행 중.
+- **대리 정답 문제**: 인플루엔자 F1=0.907 은 OTC z-score 기반 self-target proxy 라벨. KDCA 4급 ILI ground truth 대비 Cohen κ=0.058, agreement 29.5% (n=61) — `analysis/outputs/label_validation_influenza.json`. 실제 통계로 정답을 바꿔 다시 학습하는 작업은 마무리하지 못했습니다.
 - **다질병 신호 편차**: 인플루엔자 F1=0.907, COVID F1=0.667, 노로 F1=0.756 — 질병별 OTC·검색 신호 강도 차이를 정직하게 노출 (공모전 심사 '확장성' 항목 ✅).
 - **L2 약함**: 하수 신호 Granger p=0.267로 단독 유의성 부족 → 가중치 0.30으로 축소 검토 중
 - **TFT 위치**: 주모델은 XGBoost(walk-forward CV), TFT는 attention 기반 해석성 보조 (D-4 재학습 완료, prod 전환은 데이터 누적 후)
@@ -228,6 +237,19 @@ urban-immune-system/
 - **데이터 출처**: KCDC 확진 카운트는 내장 아카이브 기반(실시간 KCDC API 미연동)
 
 본 수치는 공모전 대상 수상작(연구 프로토타입) 산출물이며, BlueDot/CDC NWSS 같은 운영 시스템과 직접 비교 불가.
+
+
+## 📖 용어 풀이
+
+| 용어 | 쉬운 뜻 |
+|---|---|
+| **F1 점수** | 경보를 얼마나 놓치지 않고, 또 얼마나 헛울리지 않았는지를 합친 점수 (1에 가까울수록 좋음) |
+| **대리 정답 (proxy label)** | 실제 정답 대신 쓴 값. 여기서는 약국 판매 데이터로 만들어서 입력과 겹침 |
+| **κ (카파, Cohen's kappa)** | 두 판정이 우연 이상으로 얼마나 일치하는지. 0이면 우연 수준, 1이면 완전 일치 |
+| **walk-forward 검증** | 과거 데이터로만 학습하고 그다음 기간으로 시험하는 방식. 미래 정보가 섞이지 않게 함 |
+| **persistence 기준** | "지난주 값이 이번 주에도 그대로"라고 보는 가장 단순한 예측. 모델은 최소한 이것보다 나아야 함 |
+| **Granger p** | 한 신호가 다른 신호를 앞서 설명하는지 보는 통계 검정. 0.05보다 작으면 의미 있다고 봄 |
+| **오경보율** | 경보가 울렸는데 실제로는 유행이 아니었던 비율 |
 
 ## 👥 Team
 
