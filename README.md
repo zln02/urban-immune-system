@@ -90,7 +90,7 @@ graph LR
     end
     subgraph Engine["AI 엔진"]
         SCORER["Scorer<br/>2-layer gate"]
-        XGB["XGBoost<br/>walk-forward"]
+        XGB["그래디언트 부스팅<br/>walk-forward"]
         AE["Autoencoder<br/>이상탐지"]
         TFT["TFT<br/>(attention 해석)"]
     end
@@ -112,7 +112,7 @@ graph LR
 | **Frontend** | Next.js 15 · React 19 · Deck.gl · Tailwind · TypeScript |
 | **Backend** | FastAPI · SQLAlchemy 2.0 (async) · Pydantic Settings · ReportLab |
 | **Pipeline** | APScheduler · httpx · pdfplumber · Kafka KRaft (no ZooKeeper) |
-| **ML** | XGBoost (주모델, walk-forward CV) · TFT (PyTorch Lightning, attention 해석성) · Autoencoder (이상탐지) |
+| **경보·ML** | **경보 점수: 3계층 가중치 규칙** (약국 0.35 · 하수 0.40 · 검색 0.25, 2개 이상 계층이 함께 오를 때만 경보, `pipeline/scorer.py`) · 보조 모델: 그래디언트 부스팅 (scikit-learn, walk-forward CV) · XGBoost·LightGBM 예측 실험 (`ml/forecast`) · TFT (attention 해석) · Autoencoder (이상탐지) |
 | **LLM / RAG** | Claude Haiku · RAG (Qdrant) · multilingual MiniLM 임베딩 |
 | **Data** | TimescaleDB (PG 16) · 하이퍼테이블 weekly partition |
 | **Infra** | Docker Compose · Kubernetes (GKE) · GitHub Actions · pre-commit |
@@ -202,7 +202,7 @@ urban-immune-system/
 ├── src/              Streamlit MVP (Phase 1 fallback)
 ├── backend/          FastAPI · SSE alerts · ReportLab PDF
 ├── pipeline/         APScheduler 수집기 + Kafka producer + scorer
-├── ml/               XGBoost · TFT · Autoencoder · RAG (Qdrant)
+├── ml/               그래디언트 부스팅 · XGBoost/LightGBM 예측 실험 · TFT · Autoencoder · RAG (Qdrant)
 ├── analysis/         공모전·재검증 백테스트 스크립트 + outputs/
 ├── infra/            K8s 매니페스트 · TimescaleDB init.sql
 ├── tests/            602 pytest 수집 (Mock LLM · monkeypatch env)
@@ -230,9 +230,9 @@ urban-immune-system/
 
 - **표본 한계**: 시즌 단위 분석 — Granger 검정 통계적 유의성 제한적, 다음 시즌 데이터 누적 필수
 - **대리 정답 문제**: 인플루엔자 F1=0.907 은 OTC z-score 기반 self-target proxy 라벨. KDCA 4급 ILI ground truth 대비 Cohen κ=0.058, agreement 29.5% (n=61) — `analysis/outputs/label_validation_influenza.json`. 실제 통계로 정답을 바꿔 다시 학습하는 작업은 마무리하지 못했습니다.
-- **다질병 신호 편차**: 인플루엔자 F1=0.907, COVID F1=0.667, 노로 F1=0.756 — 질병별 OTC·검색 신호 강도 차이를 정직하게 노출 (공모전 심사 '확장성' 항목 ✅).
+- **다질병 신호 편차**: 인플루엔자 F1=0.907 (3계층 가중치 규칙 점수), COVID F1=0.667 · 노로 F1=0.756 (그래디언트 부스팅 분류기) — 두 숫자는 계산 방식이 달라 직접 비교할 수 없고, 모두 대리 라벨 기준입니다.
 - **L2 약함**: 하수 신호 Granger p=0.267로 단독 유의성 부족 → 가중치 0.30으로 축소 검토 중
-- **TFT 위치**: 주모델은 XGBoost(walk-forward CV), TFT는 attention 기반 해석성 보조 (D-4 재학습 완료, prod 전환은 데이터 누적 후)
+- **모델 위치**: 대표 지표 F1 0.907은 ML 모델이 아니라 **3계층 가중치 규칙 점수**(`pipeline/scorer.py`)로 낸 결과입니다. `ml/xgboost/` 폴더는 이름과 달리 scikit-learn GradientBoosting을 쓰는 보조 모델이고, 실제 XGBoost·LightGBM 라이브러리는 `ml/forecast/` 예측 실험에서 썼습니다. TFT는 attention 기반 해석 보조입니다.
 - **L2 자동화**: KOWAS PDF 자동 다운로더 구현됐으나 일부 주차 carry-forward 적용 (`backtest_17regions.json` 참조)
 - **데이터 출처**: KCDC 확진 카운트는 내장 아카이브 기반(실시간 KCDC API 미연동)
 
