@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🦠 Urban Immune System
+# 🦠 감염병 조기경보 실험 — Urban Immune System
 
 **약국 판매 · 하수 검사 · 검색량으로 감염병 유행을 미리 알리려 한 조기경보 실험**
 
