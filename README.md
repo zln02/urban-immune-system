@@ -2,11 +2,11 @@
 
 # 🦠 감염병 조기경보 실험 — Urban Immune System
 
-**약국 판매 · 하수 검사 · 검색량으로 감염병 유행을 미리 알리려 한 조기경보 실험**
+**감기약 관련 쇼핑 지표, 하수 검사 결과, 검색량으로 독감 유행의 징후를 찾는 실험**
 
 [![Python 3.11](https://img.shields.io/badge/python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Next.js](https://img.shields.io/badge/Next.js%2015-000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js%2014-000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 🏆 **제1회 데이터로 미래를 그리는 AI 아이디어 공모전 대상** (한국능률협회, 2026.03)
@@ -19,54 +19,58 @@
 
 ## 👀 한눈에 보기
 
-| | |
+| 항목 | 내용 |
 |:--|:--|
-| **문제** | 감염병은 병원 통계가 나올 때쯤이면 이미 퍼진 뒤입니다. 감기약 판매 같은 **생활 데이터로 더 빨리 알 수 있을까?** |
-| **만든 것** | 17개 시·도의 약국 감기약 판매, 하수 속 바이러스 검사, 감기 관련 검색량을 매주 모아 점수로 바꾸고, **두 가지 이상이 같이 오를 때만 경보**하는 시스템 |
-| **결과** | 실험 점수(F1 0.907)는 높았지만, 그 "정답"이 입력 데이터로 만든 **대리 정답**이었습니다. 질병관리청 실제 통계와 61주를 비교하니 **거의 일치하지 않았고**(κ 0.058), 이 한계를 그대로 공개했습니다. 모델과 무관한 WHO 자료로 다시 확인했을 때 실제로 먼저 움직인 신호는 **약국 판매 하나**였습니다. |
-| **역할** | 3인 팀 · 박진영 PM 겸 ML 리드 (모델·아키텍처·인프라·CI) |
+| **질문** | 독감 검사에서 양성 판정을 받는 비율이 오르기 전에 생활 데이터에 변화가 나타날까? |
+| **팀이 만든 것** | 세 가지 신호를 매주 비교해 두 가지 이상이 함께 오를 때만 경보를 내리는 시스템입니다. 17개 시·도의 결과를 지도에 표시합니다. |
+| **박진영의 역할** | 3인 팀의 진행을 맡고 시스템 구조를 설계했습니다. 예측 방법을 비교하는 실험을 진행하고 검증 기준을 정했습니다. **경보 점수 계산과 경보 여부 판단 코드는 팀원이 작성했습니다.** |
+| **검증 결과** | 세계보건기구(WHO)의 한국 독감 검사 양성률과 비교했을 때 감기약 관련 쇼핑 지표만 먼저 움직였습니다. 1~4주 뒤 양성률을 예측했을 때는 모든 기간에서 모델의 평균 오차가 가장 최근 양성률을 그대로 쓸 때보다 컸습니다. [검증 자료](analysis/outputs/clinical_validation_real.json) |
 
 <p align="center">
-  <img src="analysis/outputs/clinical_validation_real.png" alt="실제 환자 통계(WHO FluNet)와 신호를 비교한 검증 그래프" width="92%">
-  <br><sub>실제 환자 통계(WHO FluNet 한국 양성률)를 정답으로 둔 검증 — 약국 신호만 앞서 움직였습니다</sub>
+  <img src="analysis/outputs/clinical_validation_real.png" alt="WHO FluNet 한국 독감 검사 양성률과 세 가지 신호의 시차 비교" width="92%">
+  <br><sub>WHO FluNet 자료와 비교한 결과입니다. 쇼핑과 검색은 전국 단위 지표여서 이 비교로는 지역별 예측력을 판단할 수 없습니다.</sub>
 </p>
 
 > **왜 두 가지 이상일 때만 경보하나?** 검색량 하나만 보고 독감을 예측하던 Google Flu Trends는 크게 빗나간 적이 있습니다. 그래서 신호 하나만 오를 때는 경보하지 않게 했습니다.
 
 ### 쓰는 데이터 3가지
 
-| 신호 | 데이터 출처 | 혼자서 앞서는 정도 | 통계적 유의성 (Granger p) |
+| 신호 | 데이터 출처 | 임시 기준보다 앞선 기간 | 통계적 유의성 (Granger p) |
 |-------|------------|----------|-----------|
-| 💊 약국 감기약 판매 (L1) | 네이버 쇼핑인사이트 | 8주 | 0.103 |
+| 💊 감기약 관련 쇼핑 지표 (L1) | 네이버 쇼핑인사이트 | 8주 | 0.103 |
 | 🚰 하수 바이러스 검사 (L2) | 질병관리청 하수감시(KOWAS) | 2주 | 0.267 |
 | 🔍 감기 관련 검색량 (L3) | 네이버 데이터랩 | 3주 | 0.007 |
 | **세 신호 합산** | (가중 합) | **3주** | **0.021** |
 
-<sub>※ 위 "앞서는 정도"는 대리 정답 기준입니다. 실제 환자 통계 기준 결과는 위 그래프와 [한계](#️-한계와-정직성)를 보세요.</sub>
+<sub>위 표는 실험용 임시 기준과 비교한 값입니다. WHO 자료와 비교한 결과는 위 그래프와 [한계](#️-한계와-정직성)에 정리했습니다.</sub>
 
 ## 📊 검증 결과
 
 <!-- METRIC_SOURCE: analysis/outputs/backtest_17regions.json (canonical) -->
 <!-- V11 baseline: 2026-05-14 — DO NOT manually edit, run sync_metrics.py -->
 
-> 17개 시·도 walk-forward 백테스트 · gap = 4주 · 5-fold (2025-2026 인플루엔자 시즌)
-> 산출물: [`analysis/outputs/backtest_17regions.json`](analysis/outputs/backtest_17regions.json) — 재현 가능
+> **17개 시·도별 경보 규칙 평가** · 2025년 40주차~2026년 8주차
+> [지역별 결과와 평균](analysis/outputs/backtest_17regions.json) · [평가 기준에 사용한 데이터 설명](analysis/outputs/clinical_validation_real.json)
 >
-> ⚠️ **아래 점수는 "대리 정답" 기준입니다.** 대리 정답은 약국 판매 데이터에서 만든 값이라, 모델이 자기 입력과 비슷한 것을 맞힌 셈입니다. 질병관리청 실제 통계(ILI)와 비교한 일치도는 κ=0.058로 거의 없습니다. 즉 이 점수는 **"신호를 잘 잡았다"는 뜻이지 "실제 유행을 맞혔다"는 뜻이 아닙니다.**
+> **F1 0.907**은 팀의 경보 규칙을 평가한 17개 시·도 평균 점수입니다. 실험용으로 생성한 확진 건수로 유행 기간을 임시로 정했기 때문에 이 점수로 실제 유행 예측력을 판단할 수 없습니다. XGBoost는 별도 예측 실험에 사용했습니다.
 
-| Metric | Value | 기준선 |
+| 지표 | 결과 | 기준선 |
 |---|---|---|
 | **F1-Score** | **0.907** | ≥ 0.80 ✅ |
 | **Precision** | **0.940** | ≥ 0.90 ✅ |
 | **Recall** | **0.882** | ≥ 0.75 ✅ |
-| **False Alarm Rate (gate ON)** | **0.250** | < 0.30 ✅ (gate OFF: 0.602) |
-| **Lead Time (avg, 대리 정답 기준)** | **6.76주** | ≥ 4주 |
+| **False Alarm Rate (gate ON)** | **0.250** | < 0.30 ✅ |
+| **Lead Time (첫 경보부터 실험용 확진 건수의 정점까지 평균)** | **6.76주** | ≥ 4주 |
 | **MCC** | **0.610** | — |
 | **Balanced Accuracy** | **0.816** | — |
 | **AUPRC** | **0.973** | — |
 | **Granger 인과 (composite)** | **p=0.021** | < 0.05 ✅ |
 
-재현:
+**오경보율을 비교할 때 주의할 점**
+
+[경보 조건을 적용한 평가](analysis/backtest_2025_flu.py)에서는 정점을 지난 뒤에도 확진 건수가 정점의 30% 이상인 주를 유행 기간에 포함했습니다. [조건을 뺀 평가](analysis/backtest_2025_flu_multi_17regions.py)에서는 정점까지만 포함했습니다. 두 평가의 오경보율(각각 0.250, 0.602) 차이만으로는 경보 조건의 효과를 판단할 수 없습니다.
+
+**결과 재현**
 
 ```bash
 python -m analysis.backtest_2025_flu_multi_17regions
@@ -109,10 +113,10 @@ graph LR
 
 | Layer | Stack |
 |---|---|
-| **Frontend** | Next.js 15 · React 19 · Deck.gl · Tailwind · TypeScript |
+| **Frontend** | [Next.js 14 · React 18](frontend/package.json) · Deck.gl · Tailwind · TypeScript |
 | **Backend** | FastAPI · SQLAlchemy 2.0 (async) · Pydantic Settings · ReportLab |
 | **Pipeline** | APScheduler · httpx · pdfplumber · Kafka KRaft (no ZooKeeper) |
-| **경보·ML** | **경보 점수: 3계층 가중치 규칙** (약국 0.35 · 하수 0.40 · 검색 0.25, 2개 이상 계층이 함께 오를 때만 경보, `pipeline/scorer.py`) · 보조 모델: 그래디언트 부스팅 (scikit-learn, walk-forward CV) · XGBoost·LightGBM 예측 실험 (`ml/forecast`) · TFT (attention 해석) · Autoencoder (이상탐지) |
+| **경보·ML** | **경보 점수: 3계층 가중치 규칙** (쇼핑 0.35 · 하수 0.40 · 검색 0.25, 2개 이상 계층이 함께 오를 때만 경보, `pipeline/scorer.py`) · 보조 모델: 그래디언트 부스팅 (scikit-learn, walk-forward CV) · XGBoost·LightGBM 예측 실험 (`ml/forecast`) · TFT (attention 해석) · Autoencoder (이상탐지) |
 | **LLM / RAG** | Claude Haiku · RAG (Qdrant) · multilingual MiniLM 임베딩 |
 | **Data** | TimescaleDB (PG 16) · 하이퍼테이블 weekly partition |
 | **Infra** | Docker Compose · Kubernetes (GKE) · GitHub Actions · pre-commit |
@@ -122,7 +126,7 @@ graph LR
 
 이 저장소는 **둘 중 무엇을 하려는지에 따라 경로가 갈린다.**
 
-| | 라이브 데모 (합성 데이터) | 전체 재현 (실데이터) |
+| | 라이브 데모 (합성 데이터) | 전체 재현 (수집 자료와 실험용 데이터) |
 |---|---|---|
 | **목적** | 동작 방식을 3분 안에 확인 | 검증 결과 재현·개발 |
 | **필요한 것** | 없음 — 브라우저만 | Python·Node·Docker·API 키 4종 |
@@ -198,7 +202,7 @@ python -m tests.benchmark_xgboost           # 공모전 검증 목표값 PASS/FA
 ```text
 urban-immune-system/
 ├── demo/             합성 데이터 데모 (독립 실행 · 운영 코드 import 0건)
-├── frontend/         Next.js 15 dashboard (Phase 2, canonical)
+├── frontend/         Next.js 14 dashboard (Phase 2, canonical)
 ├── src/              Streamlit MVP (Phase 1 fallback)
 ├── backend/          FastAPI · SSE alerts · ReportLab PDF
 ├── pipeline/         APScheduler 수집기 + Kafka producer + scorer
@@ -216,7 +220,7 @@ urban-immune-system/
 - FastAPI backend (port 8001) 라우트/CORS/보안 미들웨어 동작
 - Streamlit 대시보드 5탭 + Next.js 14 대시보드 동시 운영
 - docker compose 5서비스 e2e 헬스체크 통과
-- pytest 569개 통과 (coverage 74%)
+- pytest 실행 결과는 [검증](#검증)에 설치 환경별로 기록했습니다. 기존 테스트 커버리지 기록은 74%입니다.
 
 ### 알려진 한계 (Phase 5 이월)
 
@@ -226,13 +230,14 @@ urban-immune-system/
 
 ## ⚠️ 한계와 정직성
 
-전문가 운영 시스템 대비 **솔직한 격차**를 명시한다. (운영 인프라 한계는 위 "알려진 한계" 참조)
+실험마다 비교 기준이 다릅니다. 운영 환경과 관련된 제약은 [알려진 한계](#알려진-한계-phase-5-이월)에 정리했습니다.
 
 - **표본 한계**: 시즌 단위 분석 — Granger 검정 통계적 유의성 제한적, 다음 시즌 데이터 누적 필수
-- **대리 정답 문제**: 인플루엔자 F1=0.907 은 OTC z-score 기반 self-target proxy 라벨. KDCA 4급 ILI ground truth 대비 Cohen κ=0.058, agreement 29.5% (n=61) — `analysis/outputs/label_validation_influenza.json`. 실제 통계로 정답을 바꿔 다시 학습하는 작업은 마무리하지 못했습니다.
-- **다질병 신호 편차**: 인플루엔자 F1=0.907 (3계층 가중치 규칙 점수), COVID F1=0.667 · 노로 F1=0.756 (그래디언트 부스팅 분류기) — 두 숫자는 계산 방식이 달라 직접 비교할 수 없고, 모두 대리 라벨 기준입니다.
+- **하수 신호와 질병관리청 자료의 일치도**를 별도로 확인했습니다. 하수 신호로 정한 임시 유행 여부와 질병관리청의 독감 의심 환자 비율로 정한 유행 여부가 61주 중 18주(29.5%) 일치했습니다. 우연히 일치할 가능성을 고려한 일치도는 낮았습니다(κ 0.058). F1 0.907과는 별개의 실험입니다. [판정 방식](analysis/backtest_label_validation.py) · [주차별 판정 집계](analysis/outputs/label_validation_influenza.json)
+- **실제 통계로 다시 학습**하는 작업은 마무리하지 못했습니다.
+- **질병별 점수**는 모두 임시 기준을 사용했습니다. 인플루엔자(F1 0.907)는 팀의 경보 규칙으로, 코로나19(F1 0.667)와 노로바이러스(F1 0.756)는 그래디언트 부스팅 분류기로 평가해 직접 비교하기 어렵습니다.
 - **L2 약함**: 하수 신호 Granger p=0.267로 단독 유의성 부족 → 가중치 0.30으로 축소 검토 중
-- **모델 위치**: 대표 지표 F1 0.907은 ML 모델이 아니라 **3계층 가중치 규칙 점수**(`pipeline/scorer.py`)로 낸 결과입니다. `ml/xgboost/` 폴더는 이름과 달리 scikit-learn GradientBoosting을 쓰는 보조 모델이고, 실제 XGBoost·LightGBM 라이브러리는 `ml/forecast/` 예측 실험에서 썼습니다. TFT는 attention 기반 해석 보조입니다.
+- **경보 규칙과 예측 모델**을 구분해 실험했습니다. 경보 점수는 [`pipeline/scorer.py`](pipeline/scorer.py)의 가중치 규칙으로 계산했습니다. `ml/xgboost/`에는 scikit-learn의 GradientBoosting을 사용한 보조 모델이 있습니다. `ml/forecast/`에서는 XGBoost와 LightGBM을 시험했고 TFT는 모델이 주목한 시점을 해석하는 데 활용했습니다.
 - **L2 자동화**: KOWAS PDF 자동 다운로더 구현됐으나 일부 주차 carry-forward 적용 (`backtest_17regions.json` 참조)
 - **데이터 출처**: KCDC 확진 카운트는 내장 아카이브 기반(실시간 KCDC API 미연동)
 
@@ -244,12 +249,12 @@ urban-immune-system/
 | 용어 | 쉬운 뜻 |
 |---|---|
 | **F1 점수** | 경보를 얼마나 놓치지 않고, 또 얼마나 헛울리지 않았는지를 합친 점수 (1에 가까울수록 좋음) |
-| **대리 정답 (proxy label)** | 실제 정답 대신 쓴 값. 여기서는 약국 판매 데이터로 만들어서 입력과 겹침 |
+| **대리 정답 (proxy label)** | 실제 유행 여부를 대신해 실험에서 정한 임시 판정 기준 |
 | **κ (카파, Cohen's kappa)** | 두 판정이 우연 이상으로 얼마나 일치하는지. 0이면 우연 수준, 1이면 완전 일치 |
 | **walk-forward 검증** | 과거 데이터로만 학습하고 그다음 기간으로 시험하는 방식. 미래 정보가 섞이지 않게 함 |
-| **persistence 기준** | "지난주 값이 이번 주에도 그대로"라고 보는 가장 단순한 예측. 모델은 최소한 이것보다 나아야 함 |
+| **persistence 기준** | 가장 최근 관측값이 앞으로도 그대로 유지된다고 가정하는 단순한 예측 방법 |
 | **Granger p** | 한 신호가 다른 신호를 앞서 설명하는지 보는 통계 검정. 0.05보다 작으면 의미 있다고 봄 |
-| **오경보율** | 경보가 울렸는데 실제로는 유행이 아니었던 비율 |
+| **오경보율** | 유행 기간에서 제외한 주 가운데 경보가 울린 주의 비율 |
 
 ## 👥 Team
 
@@ -257,7 +262,7 @@ urban-immune-system/
 
 | 이름 | 역할 | 담당 |
 |------|------|------|
-| 박진영 | PM / ML Lead | `ml/` · 전체 아키텍처 · `infra/` · `.github/` · `docs/business/` |
+| 박진영 | PM / ML Lead | 프로젝트 진행 · 시스템 구조 설계 · 모델 비교 실험 · 검증 설계 · `ml/` · `infra/` · `.github/` · `docs/business/` |
 | 윤재영 | Data Engineer / Backend | `pipeline/` · `backend/` |
 | 정욱현 | Frontend | `frontend/` (Phase 2) · `src/` (Phase 1) |
 
