@@ -23,7 +23,7 @@
 
 | 구분 | 확인한 범위 |
 |:--|:--|
-| **팀이 구현한 경보** | 세 신호를 매주 비교해 두 가지 이상이 함께 오를 때 경보를 내립니다. 17개 시·도의 결과를 지도에 표시합니다. |
+| **팀이 구현한 경보** | 종합 점수가 지역 기준 이상이고 개별 신호도 두 개 이상이 각각 기준을 충족해야 경보를 내립니다. 17개 시·도의 결과를 지도에 표시합니다. |
 | **담당 업무** | 박진영은 3인 팀의 진행과 시스템 설계, 모델 비교 실험과 검증 설계를 맡았습니다. **경보 점수를 계산하고 경보 여부를 결정하는 코드는 팀원이 작성했습니다.** |
 | **수치의 의미** | F1 0.907은 실험용 기준으로 평가한 팀의 경보 규칙 점수입니다. 독감 검사 양성률을 예측한 결과와는 평가 대상이 다릅니다. |
 | **따라 해 보기** | [합성 자료로 데모 실행](demo/README.md) · [지역별 경보 평가](analysis/outputs/backtest_17regions.json) · [개발 환경 설치](#설치) |
@@ -33,7 +33,7 @@
   <br><sub>WHO FluNet 자료와 비교한 결과입니다. 쇼핑과 검색은 전국 단위 지표여서 이 비교로는 지역별 예측력을 판단할 수 없습니다.</sub>
 </p>
 
-> **두 가지 이상이 함께 오를 때만 경보하는 이유**　검색량 같은 한 가지 신호가 일시적으로 늘어도 경보가 나가는 상황을 줄이려는 설계입니다. 경보 조건의 효과를 따로 확인하려면 유행 기간을 같은 기준으로 정해 비교해야 합니다.
+> **[종합 점수와 개별 신호를 함께 확인하는 이유](pipeline/scorer.py#L183-L222)**　검색량 같은 한 가지 신호가 일시적으로 늘어도 경보가 나가는 상황을 줄이려는 설계입니다. 경보 조건의 효과를 따로 확인하려면 유행 기간을 같은 기준으로 정해 비교해야 합니다.
 
 ### 쓰는 데이터 3가지
 
@@ -120,7 +120,7 @@ graph LR
 | **Frontend** | [Next.js 14 · React 18](frontend/package.json) · Deck.gl · Tailwind · TypeScript |
 | **Backend** | FastAPI · SQLAlchemy 2.0 (async) · Pydantic Settings · ReportLab |
 | **Pipeline** | APScheduler · httpx · pdfplumber · Kafka KRaft (no ZooKeeper) |
-| **경보·ML** | **경보 점수: 3계층 가중치 규칙** (쇼핑 0.35 · 하수 0.40 · 검색 0.25, 2개 이상 계층이 함께 오를 때만 경보, `pipeline/scorer.py`) · 보조 모델: 그래디언트 부스팅 (scikit-learn, walk-forward CV) · XGBoost·LightGBM 예측 실험 (`ml/forecast`) · TFT (attention 해석) · Autoencoder (이상탐지) |
+| **경보·ML** | **경보 점수: 3계층 가중치 규칙** (쇼핑 0.35 · 하수 0.40 · 검색 0.25, 종합 점수와 개별 신호 두 개 이상의 기준 적용, `pipeline/scorer.py`) · 보조 모델: 그래디언트 부스팅 (scikit-learn, walk-forward CV) · XGBoost·LightGBM 예측 실험 (`ml/forecast`) · TFT (attention 해석) · Autoencoder (이상탐지) |
 | **LLM / RAG** | Claude Haiku · RAG (Qdrant) · multilingual MiniLM 임베딩 |
 | **Data** | TimescaleDB (PG 16) · 하이퍼테이블 weekly partition |
 | **Infra** | Docker Compose · Kubernetes (GKE) · GitHub Actions · pre-commit |
@@ -136,7 +136,7 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-데모는 고정된 합성 데이터로 세 가지 신호, 두 가지 이상이 동시에 오르는 조건(Gate B), 17개 시·도의 위험도 표시를 보여 줍니다. `pipeline/`, `ml/`, `backend/`를 불러오지 않는 독립 앱입니다. 데모 수치는 방역이나 의료 판단에 사용할 수 없습니다. [데모 실행 안내](demo/README.md)
+데모는 고정된 합성 데이터로 세 가지 신호, 복수 신호를 확인하는 조건(Gate B), 17개 시·도의 위험도 표시를 보여 줍니다. `pipeline/`, `ml/`, `backend/`를 불러오지 않는 독립 앱입니다. 데모 수치는 방역이나 의료 판단에 사용할 수 없습니다. [데모 실행 안내](demo/README.md)
 
 **평가를 재현하려면** 저장소 최상위 폴더에서 아래 [설치](#설치) 절차로 개발 환경을 준비하세요. 전체 구성은 Python·Node·Docker와 외부 서비스 설정이 필요합니다. 네이버 쇼핑인사이트·데이터랩, 질병관리청 하수감시 자료와 실험용 자료를 구분하고, 두 대시보드의 출력은 [검증 결과](#-검증-결과)와 비교하세요.
 
