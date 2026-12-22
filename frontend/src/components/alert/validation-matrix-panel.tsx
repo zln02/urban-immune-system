@@ -339,7 +339,7 @@ export function ValidationMatrixPanel({
       >
         {lang === "ko" ? (
           <>
-            <strong>정직성 명시 (V11.5):</strong> ① 인플루엔자 분류는 KDCA peak 외부 라벨로 학습/검증.
+            <strong>정직성 명시 (V11.5):</strong> ① 인플루엔자 F1은 실험용으로 만든 확진 건수로 유행 기간을 정해 계산한 값. 실제 유행 예측력으로 볼 수 없음.
             ② COVID·노로는 <u>self-target proxy (L2 자체 t+2주 값 라벨)</u> — L2(t)와 강한 자기상관 때문에
             단순 임계 비교(trivial)가 ML 모델보다 좋을 수 있음. ML 우위는 KDCA 확진자 연동 후 회복 예상.
             ③ 시점 = lead weeks, 회귀 = composite 위험점수 (인플루엔자 전용). 환자 수 절대값 예측은 별도 모델.
@@ -347,7 +347,7 @@ export function ValidationMatrixPanel({
           </>
         ) : (
           <>
-            <strong>Honesty note (V11.5):</strong> ① Influenza classification uses KDCA peak external labels.
+            <strong>Honesty note (V11.5):</strong> ① Influenza F1 uses outbreak periods set from synthetic case counts, so it does not show real predictive skill.
             ② COVID·Norovirus use <u>self-target proxy (L2 self t+2w value as label)</u> — strong autocorrelation
             means trivial threshold may beat ML. ML edge expected post-KDCA confirmed integration.
             ③ Timing = lead weeks; regression = influenza-only.
