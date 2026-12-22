@@ -3,9 +3,9 @@
 ## 담당자
 정욱현 (Frontend) · 박진영 PL 권한으로 직접 수정 가능
 
-## 기술 스택 (실측 2026-05-02)
+## 기술 스택
 - **Next.js 16** App Router (`src/app/`)
-- React 18.3.1 / TypeScript 5.4.5
+- React 19 / TypeScript 5.4.5
 - @tanstack/react-query 5.x (서버 데이터 캐시)
 - SWR 2.x (일부 컴포넌트 잔존)
 - 네이버 Maps Web Dynamic API (옵셔널, key 있을 때만)

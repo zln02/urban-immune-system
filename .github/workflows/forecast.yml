@@ -1,0 +1,44 @@
+name: Weekly flu forecast
+
+# 매주 새 자료를 받아 예보를 남기고 지난 예보를 채점한다.
+# 결과는 forecast-log 브랜치에만 쌓는다. main 은 건드리지 않는다.
+on:
+  schedule:
+    - cron: "17 3 * * 6" # 토요일 12:17 (한국 시간)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-forecast
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install "numpy>=1.24,<3" "scikit-learn>=1.4,<2"
+      - name: Open the log branch
+        run: |
+          if git ls-remote --exit-code origin forecast-log; then
+            git fetch origin forecast-log
+            git worktree add -B forecast-log log origin/forecast-log
+          else
+            git worktree add --detach log
+            git -C log checkout --orphan forecast-log
+            git -C log rm -rfq .
+          fi
+      - run: python analysis/flu_forecast.py --weekly log
+      - name: Save
+        run: |
+          cd log
+          git add who_flunet_kor.csv forecast_log.csv latest.json
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "forecast: $(date -u +%F)"
+          git push origin forecast-log
