@@ -1,0 +1,26 @@
+{
+ "1": {
+  "last_value": 3.1,
+  "ridge": 2.91,
+  "boosting": 2.68,
+  "extra_trees": 2.63
+ },
+ "2": {
+  "last_value": 4.71,
+  "ridge": 4.13,
+  "boosting": 3.84,
+  "extra_trees": 3.65
+ },
+ "3": {
+  "last_value": 6.34,
+  "ridge": 5.35,
+  "boosting": 4.74,
+  "extra_trees": 4.43
+ },
+ "4": {
+  "last_value": 8.06,
+  "ridge": 6.43,
+  "boosting": 5.91,
+  "extra_trees": 5.36
+ }
+}
