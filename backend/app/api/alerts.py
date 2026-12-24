@@ -430,8 +430,8 @@ async def _stream_claude(prompt: str) -> AsyncIterator[str]:
         system=_SYSTEM_PROMPT,
         messages=[{"role": "user", "content": prompt}],
     ) as stream:
-        async for text in stream.text_stream:
-            yield text
+        async for chunk in stream.text_stream:
+            yield chunk
 
 
 @router.get("/explain/{report_id}")

@@ -252,6 +252,12 @@ export default function KioskPage() {
         </span>
       </header>
 
+      {!isLoading && alerts.length === 0 && (
+        <p role="status" style={{ margin: "0 0 14px", padding: "10px 14px", border: "2px dashed #f59e0b", borderRadius: 10, fontSize: 14, color: "#fde68a" }}>
+          <strong>예시 화면입니다.</strong> 서버에서 경보 자료를 받지 못해 지도를 예시 값으로 채웠습니다. 실제 감염 위험이 아닙니다.
+        </p>
+      )}
+
       <div className="kiosk-body">
         <div className="map-panel">
           <KoreaMap data={districts} lang="ko" selected={selectedCode ?? undefined} onSelect={(c) => setSelectedCode(c)} size={640} showLabels />

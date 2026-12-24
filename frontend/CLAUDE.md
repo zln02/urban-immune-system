@@ -3,15 +3,13 @@
 ## 담당자
 정욱현 (Frontend) · 박진영 PL 권한으로 직접 수정 가능
 
-## 기술 스택 (실측 2026-05-02)
-- **Next.js 14.2.3** App Router (`src/app/`) — Phase 4 에서 15.2 마이그레이션 검토
-- React 18.3.1 / TypeScript 5.4.5
+## 기술 스택
+- **Next.js 16** App Router (`src/app/`)
+- React 19 / TypeScript 5.4.5
 - @tanstack/react-query 5.x (서버 데이터 캐시)
 - SWR 2.x (일부 컴포넌트 잔존)
-- Recharts 2.x (시계열)
-- @deck.gl 9.x (히트맵 — 옵셔널)
 - 네이버 Maps Web Dynamic API (옵셔널, key 있을 때만)
-- Tailwind CSS 3.4
+- 전역 CSS 변수(`src/app/globals.css`)와 인라인 스타일
 
 ## 환경변수 (`.env.local`)
 ```bash
@@ -70,7 +68,7 @@ frontend/
 2. SSE → 클라이언트 컴포넌트 (`"use client"`) + `EventSource`, cleanup 필수
 3. 환경변수는 반드시 `process.env.NEXT_PUBLIC_*` 또는 서버에서 `process.env.UIS_API_INTERNAL_URL`
 4. props 타입 inline interface, any 금지 (`tsc --noEmit` CI 게이트)
-5. 모바일 대응 Tailwind `sm:`/`md:` 브레이크포인트
+5. 모바일 대응 미디어 쿼리
 6. RED/ORANGE 경보는 `alert-banner` 또는 `ai-report-card` 즉시 표시
 
 ## 빌드 / 테스트

@@ -101,6 +101,8 @@ export default function DashboardPage() {
       summary: `composite ${a.composite.toFixed(1)} · L1 ${a.l1.toFixed(1)} / L2 ${a.l2.toFixed(1)} / L3 ${a.l3.toFixed(1)} (${a.layers_above_30}계층 임계 초과)`,
     }));
   const allGreen = realAlerts.length > 0 && activeAlerts.length === 0;
+  // 실제 경보 자료가 없으면 지도와 표가 예시 값으로 채워진다. 진짜 경보로 읽히지 않게 화면에 알린다.
+  const showingExample = !regionAlertsQuery.isLoading && realAlerts.length === 0;
 
   // AlertTable 은 모든 17지역 보여주기 위해 별도로 real 데이터 사용
   const tableAlerts: typeof mockAlerts | NonNullable<typeof regionAlertsQuery.data>["alerts"] =
@@ -276,7 +278,7 @@ export default function DashboardPage() {
               {t.brand}
             </div>
             <div style={{ fontSize: 10, opacity: 0.7 }}>
-              KDCA · {t.nav_dashboard}
+              {lang === "ko" ? "연구용 시제품" : "Research prototype"} · {t.nav_dashboard}
             </div>
           </div>
         </div>
@@ -610,11 +612,9 @@ export default function DashboardPage() {
           }}
         >
           <div style={{ fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
-            {lang === "en" ? "Compliance" : "준법"}
+            {lang === "en" ? "Research prototype" : "연구용 시제품"}
           </div>
-          WCAG 2.2 AA · KWCAG 2.2
-          <br />
-          ISMS-P · KRDS 2024
+          {lang === "en" ? "Not for diagnosis or public-health decisions." : "진단이나 방역 판단에 쓸 수 없습니다."}
         </div>
       </aside>
 
@@ -646,8 +646,6 @@ export default function DashboardPage() {
               marginBottom: 6,
             }}
           >
-            <span>KDCA</span>
-            <span>/</span>
             <span>{t.nav_dashboard}</span>
             <span>/</span>
             <span style={{ color: "var(--text-secondary)" }}>
@@ -731,8 +729,25 @@ export default function DashboardPage() {
         {/* 운영 알림 (수집기 freshness) — fail/warn 시에만 표시 */}
         <SystemHealthBanner lang={lang} />
 
-        {/* 경보 알림 (RED/ORANGE) 또는 전국 안전 */}
-        {allGreen ? (
+        {/* 경보 알림 (RED/ORANGE) 또는 전국 안전. 예시 값일 때는 경보 대신 안내를 띄운다 */}
+        {showingExample ? (
+          <div
+            role="status"
+            style={{
+              padding: "12px 16px",
+              background: "var(--bg)",
+              border: "2px dashed var(--risk-caution)",
+              fontSize: 13,
+              lineHeight: 1.5,
+              color: "var(--text)",
+            }}
+          >
+            <strong>{lang === "ko" ? "예시 화면입니다." : "Example data."}</strong>{" "}
+            {lang === "ko"
+              ? "서버에서 경보 자료를 받지 못해 지도와 표를 예시 값으로 채웠습니다. 실제 감염 위험이 아닙니다."
+              : "No alert data from the server, so the map and table show made-up values. This is not a real risk level."}
+          </div>
+        ) : allGreen ? (
           <div
             role="status"
             style={{
@@ -771,18 +786,20 @@ export default function DashboardPage() {
           <KpiCard
             label={lang === "ko" ? "활성 경보" : "Active alerts"}
             labelSuffix={<InfoTooltip term="alert_level" />}
-            value={activeAlerts.length}
+            value={showingExample ? "—" : activeAlerts.length}
             delta={
-              activeAlerts.length === 0
+              showingExample
+                ? (lang === "ko" ? "경보 자료 없음" : "No alert data")
+                : activeAlerts.length === 0
                 ? (lang === "ko" ? "전국 안전 (GREEN)" : "All GREEN")
                 : `${activeAlerts.filter((a) => a.level >= 3).length} ORANGE+`
             }
-            tone={activeAlerts.length === 0 ? "safe" : "alert"}
+            tone={showingExample ? "caution" : activeAlerts.length === 0 ? "safe" : "alert"}
           />
           <KpiCard
             label={lang === "ko" ? "위험 지역" : "At-risk regions"}
             labelSuffix={<InfoTooltip term="composite" />}
-            value={atRiskCount}
+            value={showingExample ? "—" : atRiskCount}
             total={17}
             delta={lang === "en" ? "of 17 (composite≥55)" : "composite≥55"}
             tone={atRiskCount > 3 ? "warning" : atRiskCount > 0 ? "caution" : "safe"}

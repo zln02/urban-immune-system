@@ -117,6 +117,15 @@ const Download = (p: IconProps) => (
   </Svg>
 );
 
+const RefreshCw = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M21 12a9 9 0 0 1-15.3 6.4L3 16" />
+    <path d="M3 12a9 9 0 0 1 15.3-6.4L21 8" />
+    <path d="M21 3v5h-5" />
+    <path d="M3 21v-5h5" />
+  </Svg>
+);
+
 const Sparkle = (p: IconProps) => (
   <Svg {...p}>
     <path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5z" />
@@ -138,5 +147,6 @@ export const I = {
   Search,
   Print,
   Download,
+  RefreshCw,
   Sparkle,
 };

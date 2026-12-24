@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>앞으로 4주, 독감은 어떻게 될까요 | Urban Immune System</title>
+<meta name="description" content="우리나라 독감 양성률을 4주 앞까지 예측합니다. 지난 겨울 11번으로 채점한 결과와 틀린 예측도 함께 공개합니다.">
+<meta property="og:title" content="앞으로 4주, 독감은 어떻게 될까요">
+<meta property="og:description" content="독감 예측 모델과, 지난 겨울 11번의 성적을 모두 공개합니다.">
+<meta name="theme-color" content="#1b3630">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b3630'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23d63a29'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Plex KR";font-weight:400;src:url(fonts/plex-kr-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Plex KR";font-weight:600;src:url(fonts/plex-kr-600.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Plex KR";font-weight:700;src:url(fonts/plex-kr-700.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--body:#f7f9f7;--ink:#16211d;--ink2:#4a5c53;--line:#cbd8cf;--shell:#1b3630;--shell2:#264a42;--paper:#fff;--red:#d63a29;--redink:#b32416;--link:#184a9e;
+--search:#a02c8e;--shopping:#1d4fb8;--sewage:#a86a00}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--body);color:var(--ink);font:400 17px/1.65 "Plex KR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+a{color:var(--link);text-underline-offset:3px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #1d4fb8;outline-offset:3px}
+#machine :focus-visible{outline-color:#ffe08a}
+.bar{border-bottom:1px solid var(--line);background:#fff}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:58px}
+.bar nav{display:flex;gap:4px}.bar nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;color:var(--ink);text-decoration:none;font-weight:600;font-size:16px;border-radius:6px}.bar nav a:hover{background:#e9f0eb}
+h1{font-size:clamp(31px,3.7vw,46px);font-weight:700;line-height:1.18;letter-spacing:-.035em;margin:0;text-wrap:balance}
+
+.hero{padding-top:40px}.hero h1{margin-bottom:10px}.lead{font-size:19px;margin:0 0 22px}
+.card .note{max-width:none}.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:28px 30px;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:28px 48px;align-items:center}.card.one{display:block}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:28px}.pair span{display:block;font-size:15px;color:var(--ink2)}.pair b{display:block;font-size:36px;line-height:1.25;letter-spacing:-.03em;margin-bottom:12px}.pair .to b{color:#0f6b5c}
+.graph .legend{margin:8px 0 0;justify-content:flex-end}
+.say{font-size:19px;margin:18px 0 20px}
+.folds{border-top:1px solid var(--line);margin:22px 0 14px}.folds details{margin:0;border-bottom:1px solid var(--line)}.folds summary{padding:14px 4px;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:16px}.folds summary::-webkit-details-marker{display:none}.folds summary::after{content:"";width:9px;height:9px;margin:7px 6px 0 0;border:solid var(--ink2);border-width:0 2px 2px 0;transform:rotate(45deg);flex:none}.folds [open]>summary::after{transform:rotate(225deg);margin-top:12px}.folds summary:hover{color:#0f6b5c}.in{padding:2px 4px 20px;max-width:760px}.in p{margin:0 0 10px}
+.steps{margin:0;padding-left:22px}.steps li{margin-bottom:10px}
+.ans{font-size:22px;line-height:1.55;font-weight:600;letter-spacing:-.01em;margin:0 0 22px!important;max-width:820px!important;text-wrap:pretty}
+.small{min-height:44px;padding:6px 16px;border-radius:8px;border:1px solid #9db0a4;background:transparent;color:var(--ink);font-size:16px}.small:hover{border-color:var(--ink)}
+.tools{display:flex;flex-wrap:wrap;gap:10px}
+select{font:inherit;min-height:44px;padding:6px 12px;border:1px solid #9db0a4;border-radius:8px;background:#fff;color:var(--ink)}
+.miss{color:var(--redink);font-weight:600}.hitin{color:#0f6b5c;font-weight:600}
+.alarms{list-style:none;margin:0;padding:0}.alarms li,.axis{display:grid;grid-template-columns:120px minmax(0,1fr) 84px;gap:18px;align-items:center}.alarms li{padding:6px 0}.alarms li>span:last-child{text-align:right}.alarms b{font-weight:400}
+.track{display:grid;grid-template-columns:repeat(4,1fr) 12px;gap:3px;align-items:center}.track i{height:14px;background:#e9efea}.track i.on{background:#0f6b5c}.track .hit{height:26px;background:var(--red)}
+.axis{font-size:15px;color:var(--ink2);margin-bottom:4px}.axis span{display:flex;justify-content:space-between}.axis i{font-style:normal}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:16px 56px;margin-top:30px}.qa h3{font-size:20px;line-height:1.4;margin:0 0 6px;letter-spacing:-.02em}.qa p{margin:0}
+.go-lab{display:flex;justify-content:space-between;color:var(--ink);text-decoration:none}.go-lab b{display:block;font-size:22px;letter-spacing:-.02em}.go-lab span{color:var(--ink2)}.go-lab b{color:var(--ink)}.go-lab i{width:12px;height:12px;border:solid var(--ink2);border-width:2px 2px 0 0;transform:rotate(45deg);flex:none;margin-right:6px}.go-lab:hover{border-color:var(--ink)}
+.logo{font-size:18px;font-weight:700;color:var(--ink);text-decoration:none;min-height:44px;display:flex;align-items:center}.bar nav [aria-current]{box-shadow:inset 0 -3px 0 #0f6b5c;border-radius:0}
+.sec.first{padding-top:26px}
+[hidden]{display:none!important}
+@media(max-width:640px){#log th:nth-child(2),#log td:nth-child(2){display:none}}
+
+/* 기록 장치 */
+#machine{background:var(--shell);color:#eaf2ed;border-radius:18px;overflow:hidden;box-shadow:inset 0 1px 0 #ffffff2e,inset 0 0 0 1px #0d1f1b,0 18px 34px -22px #0d1f1bcc}
+.screen{position:relative}
+.dial{position:absolute;inset:0 0 auto;height:104px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 24px;pointer-events:none}
+.dial span{display:block;line-height:1.25}
+#season{font-size:16px;color:#b9cdc4}
+#week{font-size:32px;font-weight:700;letter-spacing:-.02em}
+#lamp{width:26px;height:26px;border-radius:50%;background:#4a211c;box-shadow:inset 0 2px 4px #0008,0 0 0 4px #0f2420,0 0 0 5px #3a5e55}
+#lamp[data-on="1"]{background:#ff5a44;box-shadow:inset 0 -3px 5px #a11b0d,0 0 0 4px #0f2420,0 0 0 5px #3a5e55,0 0 22px 5px #ff5a4499}
+canvas{display:block;width:100%;position:relative}
+#early{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);min-height:54px;padding:0 30px;border:0;border-radius:27px;background:var(--red);color:#fff;font-weight:700;font-size:19px;box-shadow:0 5px 0 #7d190d,0 10px 18px #0005}
+#early[hidden]{display:none}
+.deck{scroll-margin-bottom:14px;display:grid;grid-template-columns:1fr auto;gap:28px;align-items:center;padding:18px 28px 22px;min-height:188px;background:linear-gradient(var(--shell2),var(--shell) 60%)}
+.deck h2{font-size:26px;line-height:1.3;margin:0 0 6px;letter-spacing:-.02em}
+.deck p{margin:0 0 8px;max-width:62ch;color:#dbe7e1}
+.deck b{color:#fff}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.ctrl button{min-height:46px;padding:9px 20px;border-radius:9px;border:1px solid #5b8074;background:transparent;color:#eaf2ed;font-weight:600}
+.ctrl button:hover{background:#ffffff14}
+.ctrl #next{background:#f6faf4;color:#16211d;border-color:#f6faf4}
+.ctrl #next:hover{background:#fff}
+#alarm{position:relative;width:148px;height:148px;border:0;border-radius:50%;background:radial-gradient(circle at 50% 50%,#0f2420 0 66%,#e2b93b 67% 100%);padding:0;flex:none;-webkit-tap-highlight-color:transparent}
+#alarm span{position:absolute;inset:17px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 50% 26%,#f2705f,var(--red) 46%,#a92415);box-shadow:0 9px 0 #7d190d,0 13px 16px #000a;color:#fff;font-weight:700;font-size:19px;line-height:1.25;transform:translateY(-6px);transition:transform .08s,box-shadow .08s}
+#alarm:not(:disabled):active span{transform:translateY(2px);box-shadow:0 1px 0 #7d190d,0 3px 6px #000a}
+#alarm:disabled{cursor:default}
+#alarm:disabled span{background:#7a4a43;box-shadow:0 3px 0 #4c2721;transform:none;color:#e3cbc6}
+.tally{list-style:none;margin:10px 0 0;padding:0;max-width:560px}
+.tally li{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:8px 0;border-top:1px solid #ffffff2b}
+.tally small{display:block;font-size:14px;color:#b9cdc4}
+.tally b{font-size:19px;white-space:nowrap}
+.under{font-size:15px;color:var(--ink2);margin:14px 0 0;max-width:none}
+
+/* 결과 */
+.sec{padding:84px 0 0}
+.sec h2{font-size:clamp(27px,3.4vw,40px);line-height:1.25;letter-spacing:-.03em;margin:0 0 12px;text-wrap:balance}
+.sec p{margin:0 0 12px;max-width:64ch}
+.two{display:grid;grid-template-columns:1fr 1.25fr;gap:28px 56px;align-items:start}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:24px}
+.key{display:inline-block;width:12px;height:12px;margin-right:8px;border-radius:2px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:15px;margin-bottom:14px}
+svg{display:block;width:100%;height:auto}
+svg text{fill:var(--ink2);font-family:inherit;font-size:15px}svg .v{fill:var(--ink);font-weight:600}
+.note{font-size:15px;color:var(--ink2)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.presets button{min-height:44px;padding:8px 15px;border-radius:6px;border:1px solid #9db0a4;background:transparent;color:var(--ink);font-size:16px}
+.presets button:hover{border-color:var(--ink)}
+.presets button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.row{margin-bottom:14px}.row label{display:flex;justify-content:space-between;font-weight:600}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:linear-gradient(to right,var(--c) var(--v,0%),#d5e0d8 var(--v,0%))}
+input[type=range]::-moz-range-track{height:6px;background:#d5e0d8}
+input[type=range]::-moz-range-progress{height:6px;background:var(--c)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:28px;margin-top:-11px;border-radius:3px;background:var(--c);border:2px solid var(--paper);box-shadow:0 0 0 1px var(--c)}
+input[type=range]::-moz-range-thumb{width:12px;height:24px;border-radius:3px;background:var(--c);border:2px solid var(--paper);box-shadow:0 0 0 1px var(--c)}
+.result{margin-top:20px;padding-top:18px;border-top:2px solid var(--ink)}
+.result strong{display:block;font-size:30px;line-height:1.25;letter-spacing:-.02em}
+.result[data-l=YELLOW] strong,.result[data-l=ORANGE] strong,.result[data-l=RED] strong{color:var(--redink)}
+.plot{padding:16px 14px 6px}.plot svg{touch-action:pan-y;cursor:crosshair;overflow:visible}.plot svg text{font-size:13px}.plot svg:focus-visible{outline-offset:6px}
+.read{display:flex;flex-wrap:wrap;gap:2px 22px;align-items:baseline;min-height:58px;margin:18px 0 8px}.read b{font-size:20px}
+#report{border:1px solid var(--line);touch-action:none;cursor:ns-resize;aspect-ratio:480/230}
+#readBox{margin-top:14px;padding-top:14px}
+.h3{font-size:24px;line-height:1.35;letter-spacing:-.02em;margin:0 0 10px}
+.go{background:var(--red)!important;border-color:var(--red)!important;color:#fff!important;font-weight:700;min-width:120px}
+.regions{list-style:none;margin:22px 0 14px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:20px 22px}.regions b{display:block;font-size:17px}.regions span{font-size:15px;color:var(--ink2)}.regions .top span{color:var(--redink);font-weight:600}.regions svg{margin:4px 0}
+.facts{margin:0;padding:0;list-style:none}
+.facts li{padding:14px 0;border-top:1px solid var(--line);max-width:66ch}
+details{margin-top:18px}summary{cursor:pointer;font-weight:600;padding:10px 0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}
+footer{margin-top:88px;background:var(--shell);color:#dbe7e1;padding:36px 0 48px}
+footer a{color:#fff}.links{display:flex;flex-wrap:wrap;gap:0 26px;margin-bottom:12px}.links a{display:flex;align-items:center;min-height:44px}footer p{margin:0 0 6px;font-size:15px;max-width:78ch}
+@media(min-width:1000px) and (max-height:879px){.hero{padding-top:26px}.bar .wrap{min-height:52px}}
+@media(min-width:641px) and (max-height:719px){#machine .deck{min-height:132px;padding-top:10px;padding-bottom:14px}#machine #alarm{width:116px;height:116px}#machine #alarm span{inset:13px;font-size:17px}#machine .dial{height:64px}#machine #week{font-size:24px}#machine .deck p{margin-bottom:4px;line-height:1.5}}
+@media(min-width:641px) and (max-height:879px){.dial{height:84px}#week{font-size:28px}#alarm{width:132px;height:132px}#alarm span{inset:15px}.deck{min-height:172px}.deck h2{font-size:23px}}
+@media(max-width:860px){.card,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.wrap{padding:0 16px}.bar .wrap{min-height:52px;padding-right:6px}.bar nav{gap:0}.bar nav a{padding:0 9px;font-size:15px}
+#machine{border-radius:0;margin:0 -16px}.dial{height:84px;padding:0 18px}#week{font-size:27px}#season{font-size:15px}
+.deck{padding:16px 18px 20px;gap:14px;min-height:178px}.deck h2{font-size:21px}.deck p{font-size:16px;line-height:1.55}.ctrl{margin-top:10px}.ctrl button{padding:9px 15px}
+#alarm{width:112px;height:112px}#alarm span{inset:13px;font-size:16px}.deck.done{grid-template-columns:1fr}.deck.done #alarm{display:none}
+.hero{padding-top:24px}.lead,.say{font-size:17px}.card{padding:20px 16px;border-radius:12px}.pair{gap:20px}.pair b{font-size:29px;margin-bottom:8px}.graph .legend{justify-content:flex-start}.ans{font-size:19px}.qa{grid-template-columns:1fr}.tools select{flex:1 1 130px;min-width:0}.alarms li,.axis{grid-template-columns:86px minmax(0,1fr) 62px;gap:10px;font-size:16px}.axis{font-size:14px}.regions{grid-template-columns:repeat(2,1fr)}.sec{padding-top:60px}.sheet{padding:18px 16px;border-radius:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#alarm span{transition:none}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="logo" href="#home" data-view="home">Urban Immune</a><nav aria-label="메뉴"><a href="#home" data-view="home">예보</a><a href="#lab" data-view="lab">실험실</a><a href="https://github.com/zln02/urban-immune-system">코드</a></nav></div></header>
+<main class="wrap" id="home">
+  <section class="hero" aria-label="앞으로 4주 예보">
+    <h1 id="headline">앞으로 4주, 독감은 어떻게 될까요</h1>
+    <p class="lead">호흡기 증상으로 검사받은 <strong>100명 중 몇 명이 독감인지</strong>로 보여 드립니다.</p>
+    <div class="card">
+      <div class="pair">
+        <div><span id="nowLab"></span><b id="nowNum"></b><div id="nowDots"></div></div>
+        <div class="to"><span id="endLab"></span><b id="endNum"></b><div id="endDots"></div></div>
+      </div>
+      <div class="graph"><div id="next4"></div>
+        <div class="legend"><span><i class="key" style="background:#16211d"></i>실제</span><span><i class="key" style="background:#0f6b5c"></i>예측</span><span><i class="key" style="background:#cfe1dc"></i>예상 범위</span></div></div>
+    </div>
+    <p id="say" class="say" aria-live="polite"></p>
+    <div class="folds">
+      <details id="ifBox"><summary>이번 주 값을 바꿔 보기</summary><div class="in">
+        <p>막대를 움직이면 모델이 바로 다시 계산해 위 그림을 바꿉니다.</p>
+        <div class="row" style="--c:#16211d"><label for="ifNow"><span>이번 주에 독감인 사람</span><output id="ifOut" for="ifNow"></output></label><input id="ifNow" type="range" min="0" max="60"></div>
+        <p id="ifEnd" aria-live="polite"></p>
+        <button class="small" id="ifReset" type="button" hidden>원래대로</button></div></details>
+      <details><summary>이 숫자는 어떻게 나왔나요</summary><div class="in"><ol class="steps">
+        <li><b>매주 검사 결과를 모읍니다.</b> 전국의 정해진 병원에서 호흡기 증상 환자를 검사한 결과입니다. 세계보건기구에 보고된 자료를 씁니다.</li>
+        <li><b>비슷했던 때를 배웁니다.</b> 모델은 2011년부터 지금까지, 이런 모양 다음에 어떤 일이 있었는지 배웠습니다.</li>
+        <li><b>얼마나 틀릴지도 함께 냅니다.</b> 지난 예측이 빗나간 만큼을 예상 범위로 보여 줍니다. 열 번 중 여덟 번쯤 이 안에 들어옵니다.</li></ol></div></details>
+    </div>
+    <p class="note">연구용 예측입니다. 진료나 예방접종은 의료진과 질병관리청 안내를 따르세요.</p>
+  </section>
+
+  <section class="sec" id="result">
+    <h2>이 예측, 믿어도 되나요?</h2>
+    <p class="ans">참고할 만하지만 빗나갈 때도 있습니다. 지난 겨울 11번에서 4주 뒤를 평균 <span id="mModel"></span>명 차이로 맞혔습니다. “지금과 같을 것”이라고만 답하면 <span id="mLast"></span>명 차이가 납니다.</p>
+    <div class="card one">
+      <div class="tools"><select id="pastYear" aria-label="겨울 고르기"></select><button class="small" id="pastPlay" type="button">처음부터 보기</button></div>
+      <div class="read" id="pastRead" aria-live="polite"></div>
+      <div id="past"></div>
+      <input id="pastWeek" type="range" min="0" aria-label="예측한 주" style="--c:#16211d">
+      <p class="note">막대를 움직여 그때의 예측과 실제를 비교해 보세요. <span id="pastSum" role="status"></span></p>
+    </div>
+    <div class="folds">
+      <details><summary>1주 뒤부터 4주 뒤까지 성적 보기</summary><div class="in"><div class="legend"><span><i class="key" style="background:#0f6b5c"></i>모델</span><span><i class="key" style="background:#a9b5ad"></i>지금과 같다고 답할 때</span></div><div id="fc"></div><p class="note">평균으로 몇 명 틀렸는지입니다. 짧을수록 정확합니다.</p></div></details>
+      <details><summary>언제 틀렸나요</summary><div class="in"><p>4주 뒤 예측은 2016년과 2022년 겨울에 졌습니다. 2016년에는 유행이 앞선 두 겨울보다 한 달쯤 빨랐고, 2022년에는 코로나19 뒤 처음 돌아온 독감이 여름부터 이어졌습니다. 평소와 다르게 시작하는 겨울에 약합니다.</p>
+        <p>모델은 그 겨울이 오기 전 자료로만 배우고 시험을 봤습니다. 2020년과 2021년 겨울은 코로나19로 독감이 거의 사라져 뺐습니다.</p></div></details>
+      <details><summary>이번 겨울 예보 기록 보기</summary><div class="in"><p id="logSay"></p><div class="scroll" id="log" tabindex="0" role="region" aria-label="남긴 예보와 채점"></div><p class="note">한 번 남긴 예보는 고치지 않습니다. 결과를 보고 맞춘 숫자가 아니라는 것을 보여 드리기 위해서입니다.</p></div></details>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>유행이 오기 전에 알 수 있나요?</h2>
+    <p class="ans">겨울 11번 중 10번은 먼저 알았습니다. 보통 3주 빨랐습니다.</p>
+    <div class="card one"><div class="axis" aria-hidden="true"><span></span><span><i>4주 전</i><i>유행 시작</i></span><span></span></div><ul class="alarms" id="alarms"></ul></div>
+    <div class="folds"><details><summary>헛경보는 없었나요</summary><div class="in"><p>있었습니다. 헛경보는 모두 합쳐 6주입니다. 2023년에는 독감이 봄부터 여름까지 끊기지 않아 울리지 못했습니다.</p><p>여기서 유행 시작은 100명 중 10명을 넘은 주입니다. 이 프로젝트가 정한 값이라 질병관리청 기준과 다릅니다. 4주 안에 넘을 확률이 절반을 넘으면 울립니다.</p></div></details></div>
+  </section>
+
+  <section class="sec" id="sewage">
+    <h2>하수를 보면 더 빨리 알 수 있나요?</h2>
+    <p class="ans">지금 공개된 자료로는 아닙니다. 전체 흐름은 거의 같았지만, 유행이 시작될 때는 하수가 더 늦게 올랐습니다.</p>
+    <div class="card one">
+      <div class="presets" role="group" aria-label="비교 방법"><button type="button" data-same="1">같은 조건으로 비교</button><button type="button" data-same="0">공개된 값 그대로</button></div>
+      <p class="note" id="lagSay" aria-live="polite"></p>
+      <div class="read" id="overlayRead" aria-live="polite"></div>
+      <div id="overlay"></div>
+    </div>
+    <div class="qa">
+      <div><h3>그럼 하수 검사는 쓸모없나요?</h3><p>아닙니다. 병원에 가지 않은 사람까지 알 수 있고, 지역별로도 볼 수 있습니다. 병원 검사와 따로 유행을 확인하는 자료가 됩니다.</p></div>
+      <div><h3>무엇이 있으면 다시 해 볼 만한가요?</h3><p>3주로 평균 내기 전의 매주 값과 더 많은 겨울입니다. 지금은 겨울 두 번 반뿐이라 결론이 바뀔 수 있습니다.</p></div>
+    </div>
+    <div class="folds"><details id="lagBox"><summary>얼마나 비슷한지 숫자로 보기</summary><div class="in"><p>지난겨울 최고치의 절반에 닿은 주는 독감이 11월 3일, 하수가 11월 24일이었습니다. 둘 다 3주 평균으로 비교한 값입니다.</p><div id="lag"></div><p>위의 예측 모델이 틀린 만큼을 하수가 메워 주는지도 확인했습니다. 관련이 거의 없어 예측에는 넣지 않았습니다.</p></div></details>
+      <details><summary>다른 나라에서는 어땠나요</summary><div class="in"><p>결과가 엇갈립니다. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9493155/">캐나다의 한 연구</a>에서는 하수가 정점을 15일 먼저 알렸고, <a href="https://wwwnc.cdc.gov/eid/article/32/13/26-0306_article">미국 캘리포니아 연구</a>에서는 꾸준히 빠르지는 않았습니다.</p></div></details></div>
+  </section>
+
+  <section class="sec">
+    <a class="card go-lab" href="#lab" data-view="lab"><span><b>실험실에서 직접 해 보기</b>독감 경보 울려 보기, 그림에서 숫자 읽기, 이번 겨울 17개 시·도 하수</span><i aria-hidden="true"></i></a>
+  </section>
+
+  <section class="sec" id="about">
+    <h2>누가 만들었나요?</h2>
+    <p class="ans">3인 팀 프로젝트로 시작해 AI 아이디어 공모전 대상을 받았습니다.</p>
+    <p>제1회 데이터로 미래를 그리는 AI 아이디어 공모전(한국능률협회, 2026년 3월)입니다. 박진영은 팀 진행과 시스템 설계, 모델 비교 실험, 검증 설계를 맡았습니다. 이 페이지와 4주 예측 모델은 수상 뒤 AI 도구와 함께 만들었습니다.</p>
+    <div class="folds"><details><summary>한계와 주의할 점</summary><div class="in"><ul class="facts">
+      <li>4주 예측은 나중에 확정된 값으로 채점했습니다. 그때그때 나온 값으로 하면 조금 더 틀릴 수 있습니다. 예상 범위는 80%를 목표로 했고, 실제로는 76~79%가 들어왔습니다.</li>
+      <li>4주 예측은 전국 값입니다. 지역별로는 알 수 없습니다. 최근 몇 주의 값은 나중에 바뀔 수 있습니다.</li>
+      <li><strong>쇼핑과 검색은 예측에 도움이 되지 않았습니다.</strong> 팀이 321주 자료로 시험했을 때, 두 신호를 넣은 모델은 네 기간 모두 “지금과 같다”고 답하는 것보다 부정확했습니다.</li>
+      <li><strong>팀 경보 규칙의 F1 0.907은 실제 예측 성능이 아닙니다.</strong> 실험용으로 만든 확진 건수로 유행 기간을 정해 계산한 값입니다.</li>
+      <li>연구용 시제품입니다. 진단이나 방역 판단에 쓸 수 없습니다.</li></ul></div></details></div>
+  </section>
+</main>
+
+<main class="wrap" id="lab" hidden>
+  <section class="hero"><h1>실험실</h1><p class="lead">만들면서 해 본 것들입니다. 직접 만져 보세요.</p></section>
+  <section class="sec first"><h2>질병관리청보다 먼저 경보를 울려 보세요</h2>
+    <p>감기약 쇼핑, 감기 검색량, 하수 검사만 보고 독감 유행을 알아채는 놀이입니다. 실제 겨울 세 번을 다시 틀어 드립니다.</p></section>
+  <section id="machine" aria-label="겨울 기록 다시 보기">
+      <div class="screen">
+        <div class="dial"><div><span id="season"></span><span id="week"></span></div><div id="lamp" data-on="0" aria-hidden="true"></div></div>
+        <canvas id="paper" role="img" aria-label="검색량, 쇼핑, 하수 신호와 독감 양성률을 주마다 그리는 기록지. 자세한 값은 아래 표에 있습니다."></canvas>
+        <button id="early" type="button" hidden>시작하기</button>
+      </div>
+      <div class="deck" id="deck">
+        <div><div aria-live="polite"><h2 id="deckTitle">펜이 움직이면 잘 보고 있다가 누르세요</h2><div id="deckBody"><p>독감 양성률은 가려져 있습니다. 시작한 뒤 유행이 왔다고 생각하는 순간 단추를 다시 누르면, 질병관리청이 유행주의보를 낸 날과 비교합니다.</p></div></div>
+          <div class="ctrl"><button id="next" type="button" hidden></button><button id="step" type="button" hidden>한 주 앞으로</button><button id="pause" type="button" hidden>잠깐 멈추기</button></div></div>
+        <button id="alarm" type="button"><span id="alarmText">시작</span></button>
+      </div>
+    </section>
+  <p class="under">독감 양성률은 세계보건기구 자료입니다. 쇼핑과 검색은 팀의 검증 그래프에서, 하수 농도는 질병관리청 보고서 그래프에서 읽은 근삿값입니다. 2017년과 2018년의 질병관리청 이름은 질병관리본부였습니다.</p>
+  <p class="under">그 주의 신호를 바로 볼 수 있다고 가정했습니다. 실제 자료는 더 늦게 나오므로 질병관리청보다 유리한 조건입니다. 쇼핑은 환절기에도 오르므로, 먼저 올랐다고 해서 독감 때문이라고 단정할 수 없습니다.</p>
+  <details><summary>세 겨울의 값을 표로 보기</summary><div class="scroll" id="table"></div></details>
+
+  <section class="sec">
+      <h2>이번 겨울은 8주 일찍 시작했습니다</h2>
+      <p>독감 양성률이 10%를 확실히 넘은 주가 지난해는 10월 20일, 올해는 8월 24일입니다. 질병관리청 유행주의보도 9월 11일로 지난해보다 5주 빨랐습니다.</p>
+      <div class="read" id="winterRead" aria-live="polite"></div>
+      <div class="sheet plot" id="winter"></div>
+      <p class="note" style="margin-top:12px">세계보건기구 자료, 2026년 12월 14일 주까지입니다. 최근 몇 주는 나중에 값이 바뀔 수 있습니다.</p>
+      <h3 class="h3" style="margin-top:44px">하수는 17곳 중 9곳이 반년 중 가장 높습니다</h3>
+      <p>12월 7일 주 전국 하수 농도는 약 16.9만으로, 지난해 같은 주의 1.5배입니다. 독감 양성률은 지난해와 비슷한데 하수는 더 높습니다.</p>
+      <ul class="regions" id="regionsBox"></ul>
+      <p class="note">2026년 6월 15일 주부터 26주, 빨간 막대가 12월 7일 주입니다. 막대는 각 지역의 최고를 기준으로 그렸습니다. 지역마다 장비와 하수처리장 환경이 달라 지역끼리 비교할 수 없습니다.</p>
+    </section>
+
+  <section class="sec">
+      <div class="two">
+        <div><h2>하나만 튀면 울리지 않는 규칙</h2>
+          <p>뉴스 하나로도 검색량은 치솟습니다. 팀의 규칙은 점수가 높아도 신호가 두 개 이상 함께 올라야 경보를 냅니다.</p>
+          <p>막대를 움직여 확인해 보세요. 값은 예시입니다.</p>
+          <p class="note">이 규칙의 원래 코드는 팀원이 작성했습니다. 신호가 약한 지역은 더 낮은 기준을 씁니다.</p></div>
+        <div class="sheet">
+          <div class="presets" role="group" aria-label="상황 고르기"><button type="button" data-p="10,10,95">검색만 급증</button><button type="button" data-p="45,35,40">유행 초기</button><button type="button" data-p="80,85,75">유행 정점</button></div>
+          <div class="row" style="--c:var(--shopping)"><label for="s1"><span>감기약 관련 쇼핑</span><output id="o1" for="s1"></output></label><input id="s1" type="range" min="0" max="100"></div>
+          <div class="row" style="--c:var(--sewage)"><label for="s2"><span>하수 바이러스</span><output id="o2" for="s2"></output></label><input id="s2" type="range" min="0" max="100"></div>
+          <div class="row" style="--c:var(--search)"><label for="s3"><span>감기 관련 검색량</span><output id="o3" for="s3"></output></label><input id="s3" type="range" min="0" max="100"></div>
+          <div class="result" id="rule" aria-live="polite"><strong id="level"></strong><span id="why"></span></div>
+        </div>
+      </div>
+    </section>
+
+  <section class="sec">
+      <div class="two">
+        <div><h2>숫자가 없어서 그림을 읽었습니다</h2>
+          <p>질병관리청의 하수 주간 보고서에는 시·도별 값이 숫자가 아니라 막대그래프 그림으로 실립니다. 팀의 수집 코드는 그림에서 주황색 점만 골라 막대 높이를 재고, 보고서에 실린 최근 26주 중 가장 높은 주와 비교해 점수로 바꿉니다.</p>
+          <p>막대를 위아래로 끌어 보세요. 같은 방법으로 바로 다시 읽습니다.</p>
+          <p><strong>이 방법에는 함정이 있습니다.</strong> 26주가 지나 높았던 주가 빠지면, 이번 주 막대가 그대로여도 점수가 달라집니다. 그래서 이 페이지는 점수 대신, 세로 눈금이 있는 전국 그래프를 읽어 실제 농도로 바꿔 씁니다.</p>
+          <p class="note">팀의 수집 코드는 팀원이 맡았고, 전국 농도 읽기는 이 페이지를 만들며 새로 더했습니다.</p></div>
+        <div class="sheet">
+          <canvas id="report" role="img" aria-label="하수 보고서처럼 그린 예시 막대그래프. 아래 막대로 이번 주 높이를 바꿀 수 있다."></canvas>
+          <div class="result" id="readBox" aria-live="polite"><strong id="readNum"></strong><span id="readWhy"></span></div>
+          <div class="row" style="--c:#b32416;margin:14px 0 6px"><label for="thisWeek"><span>이번 주 막대 높이</span></label><input id="thisWeek" type="range" min="4" max="100"></div>
+          <div class="presets" style="margin:0"><button type="button" id="scan">다시 읽기</button><button type="button" id="raisePast" aria-pressed="false">더 높았던 주가 있었다면</button></div>
+          <p class="note" id="raiseNote" role="status" style="margin:10px 0 0;min-height:1.6em"></p>
+        </div>
+      </div>
+    </section>
+</main>
+<footer><div class="wrap">
+  <div class="links"><a href="https://github.com/zln02/urban-immune-system">코드와 전체 설명</a><a href="https://github.com/zln02/urban-immune-system/blob/main/analysis/flu_forecast.py">예측 모델 코드</a><a href="https://github.com/zln02/urban-immune-system/blob/main/analysis/outputs/season_replay.csv">세 겨울 자료</a><a href="https://zln02.github.io/">박진영 포트폴리오</a></div>
+  <p>유행주의보 날짜: <a href="https://medigatenews.com/news/3052747829">2017년 12월 1일</a>, <a href="https://mobile.newsis.com/view/NISX20181116_0000475202">2018년 11월 16일</a>, <a href="https://www.kdca.go.kr/bbs/kdca/42/215435/artclView.do">2025년 10월 17일</a>, <a href="https://www.hitnews.co.kr/news/articleView.html?idxno=79089">2026년 9월 11일</a>. 2018년 12월 보도: <a href="https://kpinews.kr/newsView/1065609825423842">식약처 안전성 서한 배포</a>.</p>
+  <p>독감 양성률: <a href="https://www.who.int/tools/flunet">WHO FluNet</a>. 하수: <a href="https://dportal.kdca.go.kr/pot/bbs/BD_selectBbsList.do?q_bbsSn=1010&amp;q_clsfNo=4">질병관리청 하수 기반 감염병 감시 주간 분석 보고</a></p>
+</div></footer>
+<script src="results-data.js"></script>
+<script src="flu-live.js"></script>
+<script src="forecast.js"></script>
+<script src="alert-rule.js"></script>
+<script src="chart-reader.js"></script>
+<script src="recorder.js"></script>
+<script src="sewage.js"></script>
+<script>
+(function(){'use strict';
+const $=id=>document.getElementById(id),R=window.RESULTS;
+/* 경보 규칙 */
+const N={GREEN:'정상',YELLOW:'주의',ORANGE:'경보',RED:'위기'},ids=['s1','s2','s3'];
+function rule(){const v=ids.map(i=>+$(i).value),r=AlertRule.evaluate(...v);
+  v.forEach((x,i)=>{$('o'+(i+1)).textContent=x+'점';$(ids[i]).style.setProperty('--v',x+'%')});
+  $('rule').dataset.l=r.level;$('level').textContent=r.blocked?'울리지 않음':N[r.level];
+  $('why').textContent=r.blocked?`종합 ${r.score.toFixed(0)}점이면 ${N[r.byScore]} 단계지만, 30점을 넘은 신호가 ${r.raised}개뿐입니다.`:r.level==='GREEN'?`종합 ${r.score.toFixed(0)}점입니다. 30점부터 주의입니다.`:`종합 ${r.score.toFixed(0)}점이고 신호 ${r.raised}개가 함께 올랐습니다.`;
+  document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===v.join(',')))}
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{b.dataset.p.split(',').forEach((x,i)=>{$(ids[i]).value=x});rule()});
+ids.forEach(i=>$(i).addEventListener('input',rule));[10,10,95].forEach((x,i)=>{$(ids[i]).value=x});rule();
+/* 표 */
+$('table').innerHTML=`<table><thead><tr><th>주 시작일</th><th>독감 양성률</th><th>쇼핑</th><th>검색</th><th>하수 농도</th></tr></thead><tbody>${Object.values(R.seasons).flat().map(r=>`<tr><td>${r[0]}</td><td>${r[1]==null?'자료 없음':r[1]+'%'}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]==null?'':r[4].toLocaleString()}</td></tr>`).join('')}</tbody></table>`;
+})();
+</script>
+<script>
+(function(){'use strict';
+const V=['home','lab'],T=document.title;
+function show(v,jump){V.forEach(k=>{document.getElementById(k).hidden=k!==v});document.querySelectorAll('nav [data-view]').forEach(a=>a.dataset.view===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));document.title=v==='lab'?'실험실 | Urban Immune System':T;if(jump)scrollTo({top:0,behavior:'instant'})}
+document.querySelectorAll('[data-view]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();show(a.dataset.view,true);try{history.pushState(null,'','#'+a.dataset.view)}catch(x){}}));
+const go=()=>show(location.hash==='#lab'?'lab':'home');addEventListener('popstate',go);addEventListener('hashchange',go);go();
+})();
+</script>
+</body>
+</html>

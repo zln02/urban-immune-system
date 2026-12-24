@@ -6,12 +6,12 @@
 
 [![Python 3.11](https://img.shields.io/badge/python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Next.js](https://img.shields.io/badge/Next.js%2014-000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js%2016-000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 🏆 **제1회 데이터로 미래를 그리는 AI 아이디어 공모전 대상** (한국능률협회, 2026.03)
 
-[한눈에 보기](#-한눈에-보기) · [검증 결과](#-검증-결과) · [한계](#️-한계와-정직성) · [실행 방법](#-quick-start) · [용어 풀이](#-용어-풀이)
+**[직접 경보 울려 보기](https://zln02.github.io/urban-immune-system/)** · [한눈에 보기](#-한눈에-보기) · [검증 결과](#-검증-결과) · [한계](#️-한계와-정직성) · [실행 방법](#-quick-start) · [용어 풀이](#-용어-풀이)
 
 </div>
 
@@ -26,7 +26,7 @@
 | **팀이 구현한 경보** | 종합 점수가 지역 기준 이상이고 개별 신호도 두 개 이상이 각각 기준을 충족해야 경보를 내립니다. 17개 시·도의 결과를 지도에 표시합니다. |
 | **담당 업무** | 박진영은 3인 팀의 진행과 시스템 설계, 모델 비교 실험과 검증 설계를 맡았습니다. **경보 점수를 계산하고 경보 여부를 결정하는 코드는 팀원이 작성했습니다.** |
 | **수치의 의미** | F1 0.907은 실험용 기준으로 평가한 팀의 경보 규칙 점수입니다. 독감 검사 양성률을 예측한 결과와는 평가 대상이 다릅니다. |
-| **따라 해 보기** | [합성 자료로 데모 실행](demo/README.md) · [지역별 경보 평가](analysis/outputs/backtest_17regions.json) · [개발 환경 설치](#설치) |
+| **따라 해 보기** | [실제 겨울 세 번을 다시 보며 경보 울려 보기](https://zln02.github.io/urban-immune-system/) · [합성 자료로 데모 실행](demo/README.md) · [지역별 경보 평가](analysis/outputs/backtest_17regions.json) · [개발 환경 설치](#설치) |
 
 <p align="center">
   <img src="analysis/outputs/clinical_validation_real.png" alt="WHO FluNet 한국 독감 검사 양성률과 세 가지 신호의 시차 비교" width="92%">
@@ -117,7 +117,7 @@ graph LR
 
 | Layer | Stack |
 |---|---|
-| **Frontend** | [Next.js 14 · React 18](frontend/package.json) · Deck.gl · Tailwind · TypeScript |
+| **Frontend** | [Next.js 16 · React 19](frontend/package.json) · TypeScript · 직접 만든 SVG 지도와 그래프 |
 | **Backend** | FastAPI · SQLAlchemy 2.0 (async) · Pydantic Settings · ReportLab |
 | **Pipeline** | APScheduler · httpx · pdfplumber · Kafka KRaft (no ZooKeeper) |
 | **경보·ML** | **경보 점수: 3계층 가중치 규칙** (쇼핑 0.35 · 하수 0.40 · 검색 0.25, 종합 점수와 개별 신호 두 개 이상의 기준 적용, `pipeline/scorer.py`) · 보조 모델: 그래디언트 부스팅 (scikit-learn, walk-forward CV) · XGBoost·LightGBM 예측 실험 (`ml/forecast`) · TFT (attention 해석) · Autoencoder (이상탐지) |
@@ -141,7 +141,7 @@ streamlit run app.py
 **평가를 재현하려면** 저장소 최상위 폴더에서 아래 [설치](#설치) 절차로 개발 환경을 준비하세요. 전체 구성은 Python·Node·Docker와 외부 서비스 설정이 필요합니다. 네이버 쇼핑인사이트·데이터랩, 질병관리청 하수감시 자료와 실험용 자료를 구분하고, 두 대시보드의 출력은 [검증 결과](#-검증-결과)와 비교하세요.
 
 <!-- DEMO-LINK:START -->
-> 설치 없이 결과만 보려면 [WHO 자료와 비교한 결과](analysis/outputs/clinical_validation_real.json)와 [17개 시·도 경보 평가](analysis/outputs/backtest_17regions.json)를 열어 보세요.
+> 설치 없이 보려면 [결과 페이지](https://zln02.github.io/urban-immune-system/)를 열어 보세요. 원본 자료는 [WHO 자료와 비교한 결과](analysis/outputs/clinical_validation_real.json)와 [17개 시·도 경보 평가](analysis/outputs/backtest_17regions.json)에 있습니다.
 <!-- DEMO-LINK:END -->
 
 ### 사전 요구사항
@@ -202,7 +202,7 @@ python -m tests.benchmark_xgboost           # 공모전 검증 목표값 PASS/FA
 ```text
 urban-immune-system/
 ├── demo/             합성 데이터 데모 (독립 실행 · 운영 코드 import 0건)
-├── frontend/         Next.js 14 dashboard (Phase 2, canonical)
+├── frontend/         Next.js 16 dashboard (Phase 2, canonical)
 ├── src/              Streamlit MVP (Phase 1 fallback)
 ├── backend/          FastAPI · SSE alerts · ReportLab PDF
 ├── pipeline/         APScheduler 수집기 + Kafka producer + scorer
@@ -218,7 +218,7 @@ urban-immune-system/
 - 17개 지역의 비교 기준을 계산했습니다. 결과는 [검증 결과](#-검증-결과)에 있습니다.
 - TFT 모델을 다시 학습했습니다. 입력 길이는 12, 예측 길이는 2이며 모델이 어느 시점에 주목했는지 확인할 수 있습니다.
 - FastAPI 서버(포트 8001)의 요청 경로, CORS와 보안 미들웨어를 점검했습니다.
-- Streamlit 대시보드 5개 탭과 Next.js 14 대시보드를 함께 실행했습니다.
+- Streamlit 대시보드 5개 탭과 Next.js 대시보드를 함께 실행했습니다.
 - Docker Compose 서비스 5개의 연동 상태를 점검했습니다.
 - pytest 실행 결과는 [검증](#검증)에 설치 환경별로 기록했습니다. 기존 테스트 커버리지 기록은 74%입니다.
 
