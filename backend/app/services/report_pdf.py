@@ -942,7 +942,7 @@ async def _build_pdf_story(
     story.append(Spacer(1, 4 * mm))
     story.append(
         Paragraph(
-            "UIS 공모전 대상 수상팀 — 팀원: 박진영(PM/ML) · 윤재영(Data Engineer/Backend) · 정욱현(Frontend)",
+            "UIS 공모전 대상 수상팀 — 팀원: 박진영(PM/ML) · 팀원 A(Data Engineer/Backend) · 팀원 B(Frontend)",
             small,
         )
     )

@@ -1,7 +1,7 @@
-# frontend/ — 정욱현
+# frontend/ — 팀원 B
 
 ## 담당자
-정욱현 (Frontend) · 박진영 PL 권한으로 직접 수정 가능
+팀원 B (Frontend) · 박진영 PL 권한으로 직접 수정 가능
 
 ## 기술 스택
 - **Next.js 16** App Router (`src/app/`)

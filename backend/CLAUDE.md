@@ -1,7 +1,7 @@
-# backend/ — 윤재영
+# backend/ — 팀원 A
 
 ## 담당자
-윤재영 (Backend) · 박진영 PL 권한으로 직접 수정 가능
+팀원 A (Backend) · 박진영 PL 권한으로 직접 수정 가능
 
 ## 기술 스택
 - **FastAPI** + Uvicorn (ASGI)
