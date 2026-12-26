@@ -23,12 +23,12 @@ def render_footer() -> None:
                 </div>
                 <div class="team-member">
                     <div class="member-role">데이터 분석</div>
-                    <div class="member-name">윤재영</div>
+                    <div class="member-name">팀원 A</div>
                     <div class="member-dept">정보통신공학과</div>
                 </div>
                 <div class="team-member">
                     <div class="member-role">시스템 개발</div>
-                    <div class="member-name">정욱현</div>
+                    <div class="member-name">팀원 B</div>
                     <div class="member-dept">정보통신공학과</div>
                 </div>
             </div>

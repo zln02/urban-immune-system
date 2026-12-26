@@ -21,7 +21,7 @@
 | **RAG (Claude Haiku)** | 경보 리포트 생성 | Qdrant `epidemiology_docs` 20건 | WHO·ECDC·KCDC 가이드 | top_k=5 |
 
 ### 1.2 개발 정보
-- **개발자**: 박진영(PM/ML), 윤재영(Data Eng/Backend), 정욱현(Frontend)
+- **개발자**: 박진영(PM/ML), 팀원 A(Data Eng/Backend), 팀원 B(Frontend)
 - **소속**: Urban Immune System — 제1회 데이터로 미래를 그리는 AI 아이디어 공모전 대상 수상팀 (한국능률협회, 3명)
 - **공개일**: 2026-05-07 (중간발표 시점, v0.2)
 - **모델 버전**: 0.2.0 (`backend/app/main.py` `version="0.2.0"`)

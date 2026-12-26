@@ -265,8 +265,8 @@ urban-immune-system/
 | 이름 | 역할 | 담당 |
 |------|------|------|
 | 박진영 | PM / ML Lead | 프로젝트 진행 · 시스템 구조 설계 · 모델 비교 실험 · 검증 설계 · `ml/` · `infra/` · `.github/` · `docs/business/` |
-| 윤재영 | Data Engineer / Backend | `pipeline/` · `backend/` |
-| 정욱현 | Frontend | `frontend/` (Phase 2) · `src/` (Phase 1) |
+| 팀원 A | Data Engineer / Backend | `pipeline/` · `backend/` |
+| 팀원 B | Frontend | `frontend/` (Phase 2) · `src/` (Phase 1) |
 
 ## 🤝 Contributing
 

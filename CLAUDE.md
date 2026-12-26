@@ -15,8 +15,8 @@ AI 기반 감염병 조기경보 시스템 (B2G 납품 목표). 3계층 비의�
 | 이름 | 역할 | 담당 모듈 |
 |------|------|----------|
 | 박진영 (PM·PL) | PM / ML Lead — 전체 아키텍처·총괄·DevOps/QA | `ml/`, `infra/`, `.github/`, `tests/`, `docs/`, `docs/business/` (전 모듈 풀 권한) |
-| 윤재영 | Data Engineer / Backend (수집·스케줄러·KOWAS·FastAPI·DB·라우터) | `pipeline/`, `backend/` |
-| 정욱현 | Frontend (Next.js Phase2·Streamlit Phase1·UX·발표) | `frontend/`, `src/` |
+| 팀원 A | Data Engineer / Backend (수집·스케줄러·KOWAS·FastAPI·DB·라우터) | `pipeline/`, `backend/` |
+| 팀원 B | Frontend (Next.js Phase2·Streamlit Phase1·UX·발표) | `frontend/`, `src/` |
 
 > 박진영은 PL 권한으로 모든 모듈 사전 합의 없이 수정·푸시·머지 가능 (글로벌 CLAUDE.md `team_pl_authority.md` 참조). 단 **main 직푸시 금지** 절대 규칙은 그대로 유지.
 
@@ -574,7 +574,7 @@ prediction_lengths: [7, 14, 21]
 
 역할별 권장 스킬 (Claude Code에서 `/스킬명`으로 실행):
 
-### 정욱현 (Frontend 코딩)
+### 팀원 B (Frontend 코딩)
 
 | 스킬 | 사용 시점 |
 |------|----------|
@@ -583,7 +583,7 @@ prediction_lengths: [7, 14, 21]
 | `/audit` | API 연동 후 접근성·성능 체크 |
 | `/harden` | 에러 상태·오버플로우 처리 추가 |
 
-### 정욱현 (UX 디자인·발표)
+### 팀원 B (UX 디자인·발표)
 
 | 스킬 | 사용 시점 |
 |------|----------|
@@ -593,13 +593,13 @@ prediction_lengths: [7, 14, 21]
 | `/critique` | UX 리뷰·피드백 |
 | `/distill` | 복잡해진 UI 단순화 |
 
-### 윤재영 (Backend)
+### 팀원 A (Backend)
 
 | 스킬 | 사용 시점 |
 |------|----------|
 | `/harden` | FastAPI 에러 핸들링·엣지 케이스 |
 
-### 윤재영·박진영 (Pipeline)
+### 팀원 A·박진영 (Pipeline)
 
 | 스킬 | 사용 시점 |
 |------|----------|

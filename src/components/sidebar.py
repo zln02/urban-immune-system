@@ -67,14 +67,14 @@ def render_sidebar() -> tuple[str, str, int, bool]:
                 <div class="sidebar-member">
                     <span class="s-badge">분석</span>
                     <div class="s-info">
-                        <div class="s-name">윤재영</div>
+                        <div class="s-name">팀원 A</div>
                         <div class="s-dept">정보통신공학과</div>
                     </div>
                 </div>
                 <div class="sidebar-member">
                     <span class="s-badge">개발</span>
                     <div class="s-info">
-                        <div class="s-name">정욱현</div>
+                        <div class="s-name">팀원 B</div>
                         <div class="s-dept">정보통신공학과</div>
                     </div>
                 </div>

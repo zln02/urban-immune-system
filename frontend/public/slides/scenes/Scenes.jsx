@@ -768,7 +768,7 @@ function S10() {
   return (
     <>
       <Chrome index={10} label="10 · DEMO" />
-      <Line x={120} y={140} style={TYPE.eyebrow}>데모 · 정욱현</Line>
+      <Line x={120} y={140} style={TYPE.eyebrow}>데모 · 팀원 B</Line>
       <Line x={120} y={200} delay={0.1} style={TYPE.title} width={1700}>Next.js 대시보드.</Line>
 
       {/* 좌측 — 진짜 대시보드 모형 (1020×580) */}
@@ -2045,8 +2045,8 @@ function TargetCard({ metric, target, baseline, hero, delay }) {
 function S16() {
   const team = [
     ['박진영', 'PM · ML · DevOps'],
-    ['윤재영', '데이터 엔지니어 · 백엔드'],
-    ['정욱현', '프런트엔드 · UX'],
+    ['팀원 A', '데이터 엔지니어 · 백엔드'],
+    ['팀원 B', '프런트엔드 · UX'],
   ];
   const risks = ['네이버 API 정책 변경 (전국 단일값)', '하수 데이터 품질 · 지역 편차', 'HIRA L1 지역분리 · KOWAS 자동화 (Phase 3)'];
   return (
